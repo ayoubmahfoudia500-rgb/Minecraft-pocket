@@ -1,0 +1,9 @@
+{
+  "appId": "com.ayoub.craftpocket",
+  "appName": "Craft Pocket",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
