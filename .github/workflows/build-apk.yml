@@ -1,0 +1,52 @@
+name: Build Craft Pocket APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download Offline Libraries (Three.js & PeerJS)
+        run: |
+          mkdir -p www/js
+          curl -L https://cloudflare.com -o www/js/three.min.js
+          curl -L https://unpkg.com -o www/js/peerjs.min.js
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies & Add Android
+        run: |
+          npm install
+          npx cap add android
+
+      - name: Force Landscape Orientation & Fullscreen
+        run: |
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/g' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Craft-Pocket-Landscape-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
